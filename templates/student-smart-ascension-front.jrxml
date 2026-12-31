@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Smart Ascension student ID card, front. CR80 portrait: 54 x 85.6 mm = 153 x 243 pt.
+     The background picture carries the logo and the corners; everything about the
+     student, and the academic year, is printed over it. Long values shrink to fit. -->
+<jasperReport name="student-smart-ascension-front" language="java" pageWidth="153" pageHeight="243" columnWidth="153"
+              leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+    <parameter name="imagesDir" class="java.lang.String"/>
+    <parameter name="photo" class="java.io.InputStream"/>
+    <parameter name="studentName" class="java.lang.String"/>
+    <parameter name="registrationId" class="java.lang.String"/>
+    <parameter name="gradeName" class="java.lang.String"/>
+    <parameter name="academicYear" class="java.lang.String"/>
+    <detail>
+        <band height="243">
+            <element kind="image" x="0" y="0" width="153" height="243" scaleImage="FillFrame">
+                <expression>$P{imagesDir} + "/smart-ascension-student-front.png"</expression>
+            </element>
+            <!-- The service crops the photo to PHOTO_WIDTH x PHOTO_HEIGHT; keep the same shape here -->
+            <element kind="image" x="29" y="62" width="95" height="83" scaleImage="RetainShape" hImageAlign="Center" vImageAlign="Middle" onErrorType="Blank">
+                <expression>$P{photo}</expression>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="6" y="147" width="141" height="18" forecolor="#393DA7" hTextAlign="Center" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="10" bold="true">
+                <expression>$P{studentName}</expression>
+            </element>
+            <element kind="staticText" x="22" y="162" width="54" height="18" forecolor="#393DA7" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="10">
+                <text>Student ID</text>
+            </element>
+            <element kind="staticText" x="76" y="162" width="6" height="18" forecolor="#393DA7" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="10">
+                <text>:</text>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="82" y="162" width="56" height="18" forecolor="#393DA7" hTextAlign="Center" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="10">
+                <expression>$P{registrationId}</expression>
+            </element>
+            <element kind="staticText" x="22" y="181" width="54" height="18" forecolor="#393DA7" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="10">
+                <text>Grade</text>
+            </element>
+            <element kind="staticText" x="76" y="181" width="6" height="18" forecolor="#393DA7" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="10">
+                <text>:</text>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="82" y="181" width="56" height="18" forecolor="#393DA7" hTextAlign="Center" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="10">
+                <expression>$P{gradeName}</expression>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="10" y="199" width="133" height="18" forecolor="#2A388F" hTextAlign="Center" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="9" bold="true">
+                <expression><![CDATA[$P{academicYear} == null || $P{academicYear}.isBlank() ? null : "Academic Year: [" + $P{academicYear} + "]"]]></expression>
+            </element>
+        </band>
+    </detail>
+</jasperReport>

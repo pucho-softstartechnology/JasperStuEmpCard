@@ -1,0 +1,29 @@
+# Build output
+build/
+out/
+*.class
+*.jar
+*.jasper
+# The Gradle wrapper jar must be committed, or a fresh clone cannot run ./gradlew
+!gradle/wrapper/gradle-wrapper.jar
+
+# Gradle
+.gradle/
+
+# Generated cards
+*.pdf
+
+# Runtime output
+logs/
+*.log
+*.pid
+nohup.out
+
+# Local settings: may hold a password
+config/application.yml
+
+# IDE and OS
+.idea/
+*.iml
+.metadata/
+.DS_Store

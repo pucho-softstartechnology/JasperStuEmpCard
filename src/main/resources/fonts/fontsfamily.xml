@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pyidaungsu covers Myanmar and Latin. Embedded, so a card prints the same on any machine. -->
+<fontFamilies>
+    <fontFamily name="Pyidaungsu">
+        <normal>fonts/pyidaungsu/Pyidaungsu-Regular.ttf</normal>
+        <bold>fonts/pyidaungsu/Pyidaungsu-Bold.ttf</bold>
+        <italic>fonts/pyidaungsu/Pyidaungsu-Regular.ttf</italic>
+        <boldItalic>fonts/pyidaungsu/Pyidaungsu-Bold.ttf</boldItalic>
+        <pdfEncoding>Identity-H</pdfEncoding>
+        <pdfEmbedded>true</pdfEmbedded>
+    </fontFamily>
+</fontFamilies>

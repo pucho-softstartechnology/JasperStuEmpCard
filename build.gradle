@@ -1,0 +1,87 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group = 'com.softstar'
+version = '0.0.1'
+description = 'Student and employee ID card PDF service using JasperReports'
+
+// Pinned rather than left to whatever JAVA_HOME happens to be: the Liferay
+// workspace next door builds on Java 8, and this service needs 21.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+ext {
+    jasperreportsVersion = '7.0.3'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    // Spring Boot already provides the commons-logging API through spring-jcl.
+    implementation("net.sf.jasperreports:jasperreports:${jasperreportsVersion}") {
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
+    // From 7.0 the PDF exporter lives outside the core artifact.
+    implementation("net.sf.jasperreports:jasperreports-pdf:${jasperreportsVersion}") {
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
+    // Compiles report expressions through the class loader. Without it javac is
+    // used, which cannot see the jars nested in a Spring Boot fat jar.
+    implementation("net.sf.jasperreports:jasperreports-jdt:${jasperreportsVersion}") {
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
+    // Draws the QR code
+    implementation 'com.google.zxing:core:3.5.3'
+
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Gradle otherwise also produces a -plain.jar that is not runnable.
+tasks.named('jar') {
+    enabled = false
+}
+
+// The card designs stay outside the jar: a layout change is a file edit on the
+// server, not a new release.
+tasks.named('bootJar') {
+    archiveBaseName = 'jasper-id-card'
+    exclude '**/*.jrxml'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'short'
+    }
+}
+
+// Copies the designs and their pictures beside the jar, or straight to a server
+// path with -PtemplatesDir=/opt/softstar/templates/id-card
+def targetTemplatesDir = providers.gradleProperty('templatesDir')
+        .map { layout.projectDirectory.dir(it) }
+        .orElse(layout.buildDirectory.dir('libs/templates'))
+
+tasks.register('exportTemplates', Copy) {
+    from('templates') {
+        include '*.jrxml', 'images/*'
+    }
+    into(targetTemplatesDir)
+}
+
+tasks.named('bootJar') {
+    finalizedBy('exportTemplates')
+}

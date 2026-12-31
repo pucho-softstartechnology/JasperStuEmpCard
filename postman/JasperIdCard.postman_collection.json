@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "JasperIdCard",
+    "description": "Calls the ID card service directly, without Liferay.\n\nPick the **JasperIdCard - Local** or **JasperIdCard - QA** environment, then work down the folders: find the ids, put each into the environment, download the card. Every request only reads.\n\nThe collection sends `{{apiKey}}` as the `X-Api-Key` header. Leave it empty for a service with no key; otherwise keep it in the environment as a secret, never in this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-Api-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8091"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "schoolId",
+      "value": ""
+    },
+    {
+      "key": "academicYearId",
+      "value": ""
+    },
+    {
+      "key": "batchId",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "design",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Find the ids",
+      "description": "Answer only where card.demo-enabled is on.",
+      "item": [
+        {
+          "name": "Schools",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/schools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "schools"
+              ]
+            },
+            "description": "Copy the `id` into `schoolId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Academic years",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/academic-years?schoolId={{schoolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "academic-years"
+              ],
+              "query": [
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                }
+              ]
+            },
+            "description": "Copy the `id` into `academicYearId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Classes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/batches?schoolId={{schoolId}}&academicYearId={{academicYearId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "batches"
+              ],
+              "query": [
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "academicYearId",
+                  "value": "{{academicYearId}}"
+                }
+              ]
+            },
+            "description": "Copy the `id` into `batchId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Students",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/students?schoolId={{schoolId}}&batchId={{batchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "batchId",
+                  "value": "{{batchId}}"
+                }
+              ]
+            },
+            "description": "Copy the `id` into `studentId`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Student card",
+      "item": [
+        {
+          "name": "Student designs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student-cards/designs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "student-cards",
+                "designs"
+              ]
+            },
+            "description": "The codes `design` takes."
+          },
+          "response": []
+        },
+        {
+          "name": "Download student card (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student-cards/{{studentId}}/download?schoolId={{schoolId}}&batchId={{batchId}}&design={{design}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "student-cards",
+                "{{studentId}}",
+                "download"
+              ],
+              "query": [
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "batchId",
+                  "value": "{{batchId}}"
+                },
+                {
+                  "key": "design",
+                  "value": "{{design}}",
+                  "description": "Empty: the design the school is set to in card.student-designs."
+                }
+              ]
+            },
+            "description": "One card, front then back. Use **Send and Download** to save the PDF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Design preview (made-up data)",
+      "description": "Needs no database. Answers only where card.demo-enabled is on.",
+      "item": [
+        {
+          "name": "Designs (HTML)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preview"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Design (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/preview?design={{design}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preview"
+              ],
+              "query": [
+                {
+                  "key": "design",
+                  "value": "{{design}}",
+                  "description": "Required here, for example smart-ascension."
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

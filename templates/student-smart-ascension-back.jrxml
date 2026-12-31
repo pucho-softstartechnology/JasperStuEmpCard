@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Smart Ascension student ID card, back. CR80 portrait: 54 x 85.6 mm = 153 x 243 pt.
+     The background picture carries the return address; only the QR code is the student's. -->
+<jasperReport name="student-smart-ascension-back" language="java" pageWidth="153" pageHeight="243" columnWidth="153"
+              leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+    <parameter name="imagesDir" class="java.lang.String"/>
+    <parameter name="qrCode" class="java.io.InputStream"/>
+    <detail>
+        <band height="243">
+            <element kind="image" x="0" y="0" width="153" height="243" scaleImage="FillFrame">
+                <expression>$P{imagesDir} + "/smart-ascension-student-back.png"</expression>
+            </element>
+            <element kind="image" x="55" y="180" width="42" height="42" scaleImage="RetainShape" hImageAlign="Center" vImageAlign="Middle" onErrorType="Blank">
+                <expression>$P{qrCode}</expression>
+            </element>
+        </band>
+    </detail>
+</jasperReport>

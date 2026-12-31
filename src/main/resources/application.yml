@@ -1,0 +1,56 @@
+server:
+  port: 8091
+  error:
+    # Anything that fails before a request reaches a controller is answered by
+    # the container and not by ApiExceptionHandler; let it say what happened.
+    include-message: always
+
+spring:
+  application:
+    name: jasper-id-card
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/smg74314?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Yangon}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+card:
+  # The folder the .jrxml designs are read from, with their pictures in images/.
+  # A changed file is recompiled on the next card, without a restart.
+  template-dir: ${CARD_TEMPLATE_DIR:templates}
+
+  # Which student design each school prints: schoolId -> design code, where
+  # design code "smart-ascension" is student-smart-ascension-front.jrxml and
+  # student-smart-ascension-back.jrxml. A school that is not listed has to name
+  # a design in the link, so no school prints another school's address.
+  # student-designs:
+  #   12345: smart-ascension
+
+  # Used to fetch photos from Liferay
+  liferay-base-url: ${LIFERAY_BASE_URL:http://localhost:8080}
+  # How long a fetched image stays cached before it is downloaded again
+  image-cache-ttl-minutes: ${IMAGE_CACHE_TTL_MINUTES:10}
+  # Optional Authorization for images that guests cannot open:
+  #   1) a whole header (Basic/Bearer/...) in LIFERAY_AUTH_HEADER, or
+  #   2) LIFERAY_USERNAME and LIFERAY_PASSWORD, sent as Basic auth
+  # Real values come from the environment or the gitignored config/application.yml.
+  liferay-auth-header: ${LIFERAY_AUTH_HEADER:}
+  liferay-username: ${LIFERAY_USERNAME:}
+  liferay-password: ${LIFERAY_PASSWORD:}
+
+  # When set, every request except /preview must carry it in the X-Api-Key
+  # header. ALWAYS set CARD_API_KEY (or firewall the port) in production.
+  api-key: ${CARD_API_KEY:}
+
+  # The lookup endpoints (/api/demo/*) and the design preview (/preview). For a
+  # dev or test box only, never production.
+  demo-enabled: ${CARD_DEMO_ENABLED:false}
+
+  # Log files: {log-path}/IdCard-yyMMdd.log, one per day
+  log-path: ${CARD_LOG_PATH:logs}
+  # Days to keep; 0 keeps every file
+  log-max-history-days: ${CARD_LOG_MAX_HISTORY_DAYS:0}
+
+logging:
+  level:
+    com.softstar.jaspercard: INFO
