@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Softstar employee ID card, back. 2 x 3 in portrait = 144 x 216 pt.
+     The same for every employee: the background picture carries all of it. -->
+<jasperReport name="employee-softstar-back" language="java" pageWidth="144" pageHeight="216" columnWidth="144"
+              leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+    <parameter name="imagesDir" class="java.lang.String"/>
+    <detail>
+        <band height="216">
+            <element kind="image" x="0" y="0" width="144" height="216" scaleImage="FillFrame">
+                <expression>$P{imagesDir} + "/softstar-employee-back.png"</expression>
+            </element>
+        </band>
+    </detail>
+</jasperReport>

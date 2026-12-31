@@ -28,39 +28,47 @@ class TemplateStoreTest {
     void setUp() throws IOException {
         write("student-one-front.jrxml", "first");
         write("student-one-back.jrxml", "back");
-        store = new TemplateStore(TestCards.properties(folder, Map.of(), ""));
+        store = new TemplateStore(TestCards.properties(folder, Map.of(), Map.of()));
     }
 
     @Test
     void listsOnlyDesignsWithBothSides() throws IOException {
         write("student-half-front.jrxml", "half");
-        assertEquals(List.of("one"), store.studentDesigns());
+        assertEquals(List.of("one"), store.designs(CardKind.STUDENT));
+    }
+
+    @Test
+    void keepsTheKindsApart() throws IOException {
+        write("employee-two-front.jrxml", "front");
+        write("employee-two-back.jrxml", "back");
+        assertEquals(List.of("one"), store.designs(CardKind.STUDENT));
+        assertEquals(List.of("two"), store.designs(CardKind.EMPLOYEE));
     }
 
     @Test
     void compilesOnceUntilTheFileChanges() throws IOException {
-        JasperReport first = store.student("one").front();
-        assertSame(first, store.student("one").front());
+        JasperReport first = store.sides(CardKind.STUDENT, "one").front();
+        assertSame(first, store.sides(CardKind.STUDENT, "one").front());
 
         write("student-one-front.jrxml", "second-longer");
-        assertEquals("second-longer", store.student("one").front().getName());
+        assertEquals("second-longer", store.sides(CardKind.STUDENT, "one").front().getName());
     }
 
     @Test
     void aBrokenEditKeepsTheLastGoodDesignAndAFixIsPickedUp() throws IOException {
-        JasperReport good = store.student("one").front();
+        JasperReport good = store.sides(CardKind.STUDENT, "one").front();
 
         Files.writeString(folder.resolve("student-one-front.jrxml"), "<jasperReport");
-        assertSame(good, store.student("one").front());
+        assertSame(good, store.sides(CardKind.STUDENT, "one").front());
 
         write("student-one-front.jrxml", "fixed-again");
-        assertEquals("fixed-again", store.student("one").front().getName());
+        assertEquals("fixed-again", store.sides(CardKind.STUDENT, "one").front().getName());
     }
 
     @Test
     void aDesignThatNeverCompiledIsNamedInTheError() throws IOException {
         Files.writeString(folder.resolve("student-one-back.jrxml"), "<jasperReport");
-        IllegalStateException e = assertThrows(IllegalStateException.class, () -> store.student("one"));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> store.sides(CardKind.STUDENT, "one"));
         assertTrue(e.getMessage().contains("student-one-back.jrxml"), e.getMessage());
     }
 

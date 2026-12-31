@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Read-only lookups for finding the ids a card needs: school, academic year,
- * class, student. Off unless {@code card.demo-enabled=true}, so they stay out of
+ * class, student, employee. Off unless {@code card.demo-enabled=true}, so they stay out of
  * production.
  */
 @RestController
@@ -71,6 +71,21 @@ public class DemoController {
                 WHERE bs.schoolId = ? AND bs.batchId = ? AND bs.batchStuStatus <> 4
                 ORDER BY s.fullName
                 """, DemoController::idName, schoolId, batchId);
+    }
+
+    /** Active employees; an employee's id is the card's employeeId. */
+    @GetMapping("/employees")
+    public List<Map<String, Object>> employees(@RequestParam long schoolId) {
+        return jdbc.query("""
+                SELECT e.employeeId AS id,
+                       CONCAT_WS(' - ', TRIM(CONCAT_WS(' ', u.firstName, NULLIF(u.middleName, ''), u.lastName)),
+                                 NULLIF(u.jobTitle, '')) AS name
+                FROM fsdata_employee e
+                JOIN user_ u         ON u.userId = e.loginUserId
+                JOIN users_groups ug ON ug.userId = u.userId
+                WHERE ug.groupId = ? AND e.employeeStatus = 'A'
+                ORDER BY name
+                """, DemoController::idName, schoolId);
     }
 
     private static Map<String, Object> idName(ResultSet rs, int row) throws SQLException {

@@ -19,12 +19,14 @@ card:
   # A changed file is recompiled on the next card, without a restart.
   template-dir: ${CARD_TEMPLATE_DIR:templates}
 
-  # Which student design each school prints: schoolId -> design code, where
-  # design code "smart-ascension" is student-smart-ascension-front.jrxml and
-  # student-smart-ascension-back.jrxml. A school that is not listed has to name
-  # a design in the link, so no school prints another school's address.
+  # Which design each school prints: schoolId -> design code. Design code
+  # "smart-ascension" of the student card is student-smart-ascension-front.jrxml
+  # and student-smart-ascension-back.jrxml. A school that is not listed has to
+  # name a design in the link, so none prints another organisation's address.
   # student-designs:
   #   12345: smart-ascension
+  # employee-designs:
+  #   12345: softstar
 
   # Used to fetch photos from Liferay
   liferay-base-url: ${LIFERAY_BASE_URL:http://localhost:8080}

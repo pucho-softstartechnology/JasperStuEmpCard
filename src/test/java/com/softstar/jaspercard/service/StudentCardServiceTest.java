@@ -38,8 +38,9 @@ class StudentCardServiceTest {
 
     @BeforeEach
     void setUp() {
-        CardProperties props = TestCards.properties(Path.of("templates"), Map.of(SCHOOL, DESIGN), "");
-        service = new StudentCardService(students, images, new TemplateStore(props), new JasperPdfService(), props);
+        CardProperties props = TestCards.properties(Path.of("templates"), Map.of(SCHOOL, DESIGN), Map.of());
+        service = new StudentCardService(students, images, new CardDesigns(new TemplateStore(props), props),
+                new JasperPdfService());
     }
 
     @Test

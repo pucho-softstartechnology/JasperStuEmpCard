@@ -1,14 +1,13 @@
 # jasper-id-card
 
-Makes ID cards as PDFs with JasperReports, for printing on CR80 cards
-(54 x 85.6 mm, portrait). It runs as its own process next to Liferay/SMG and
-only reads the SMG database.
+Makes student and employee ID cards as PDFs with JasperReports. It runs as its
+own process next to Liferay/SMG and only reads the SMG database.
 
-| Card | State |
-|---|---|
-| Student, one card | works; the columns below still have to be confirmed on real data |
-| Student, whole class | not started |
-| Employee | not started |
+| Card | Size, portrait | State |
+|---|---|---|
+| Student, one card | CR80, 54 x 85.6 mm | works; some columns to be confirmed |
+| Employee, one card | 2 x 3 in, 50.8 x 76.2 mm | works; some columns to be confirmed |
+| Whole class, whole department | | not started |
 
 ## Running
 
@@ -46,19 +45,24 @@ Which design a school prints is set in `application.yml`:
 card:
   student-designs:
     12345: smart-ascension   # schoolId: design code
+  employee-designs:
+    12345: softstar
 ```
 
 A school that is not listed has to name its design in the link. There is no
-default, because a design carries one school's name and address.
+default, because a design carries one organisation's name and address.
 
 ## REST API
 
 | Request | Answer |
 |---|---|
 | `GET /api/student-cards/{studentId}/download?schoolId=..&batchId=..[&design=..]` | the card as a PDF: front, then back |
-| `GET /api/student-cards/designs` | the design codes |
-| `GET /api/demo/schools`, `/academic-years`, `/batches`, `/students` | ids to try (demo only) |
-| `GET /preview`, `GET /preview?design=..[&name=..][&photo=false]` | a design with made-up data, no database needed (demo only) |
+| `GET /api/employee-cards/{employeeId}/download?schoolId=..[&design=..]` | the same for an employee |
+| `GET /api/student-cards/designs`, `GET /api/employee-cards/designs` | the design codes |
+| `GET /api/demo/schools`, `/academic-years`, `/batches`, `/students`, `/employees` | ids to try (demo only) |
+| `GET /preview` | the designs, as links (demo only) |
+| `GET /preview?design=..[&name=..][&photo=false]` | a student design with made-up data, no database needed (demo only) |
+| `GET /preview?type=employee&design=..[&name=..][&position=..][&photo=false]` | the same for an employee design (demo only) |
 
 A failure says what happened, what to do, and a reference that is also in the
 log: as a page for a browser, as JSON for anything else.
@@ -79,13 +83,27 @@ pick an environment, and work down the folders.
 
 The student has to be enrolled in the class and the school of the link.
 
+## Where the employee card's fields come from
+
+| On the card | Column |
+|---|---|
+| ID | `fsdata_employee.registrationId` (to be confirmed) |
+| Name | `user_.firstName`, `middleName`, `lastName` of the employee's `loginUserId` |
+| NRC | `fsdata_employee.nrcnumber` (to be confirmed), printed as it is stored |
+| Position | `user_.jobTitle` |
+| Email | `user_.emailAddress` |
+| Photo | the latest `fsdatamodule_employeedocument` row whose `docType` is Photo, Profile, Profile Photo or Profile Picture (to be confirmed), through `dlfileentry` |
+
+The employee has to be active (`employeeStatus = 'A'`) and a member of the
+school's Liferay site. A column the database does not have is named in the error.
+
 ## Designs
 
-A student design is two files in `templates/`:
+A design is two files in `templates/`:
 
 ```
-student-<code>-front.jrxml
-student-<code>-back.jrxml
+student-<code>-front.jrxml     employee-<code>-front.jrxml
+student-<code>-back.jrxml      employee-<code>-back.jrxml
 ```
 
 with their pictures in `templates/images/`. Adding the two files adds the design;
@@ -95,12 +113,13 @@ printing and the log says why.
 
 The service fills these parameters:
 
-| Parameter | Type | Side |
+| Parameter | Type | Given to |
 |---|---|---|
-| `imagesDir` | String | both: the full path of `templates/images` |
-| `studentName`, `registrationId`, `gradeName`, `academicYear` | String | front |
-| `photo` | InputStream | front: cropped to 95:83, never stretched; null when there is none |
-| `qrCode` | InputStream | back |
+| `imagesDir` | String | every side: the full path of `templates/images` |
+| `photo` | InputStream | both fronts: cropped to 95:83 for a student and 3:4 for an employee, never stretched; null when there is none |
+| `studentName`, `registrationId`, `gradeName`, `academicYear` | String | student front |
+| `qrCode` | InputStream | student back |
+| `employeeName`, `employeeCode`, `nrc`, `position`, `email` | String | employee front |
 
 `./gradlew exportTemplates -PtemplatesDir=/path/on/server` copies the designs and
 pictures to a folder of your choice.
@@ -111,5 +130,5 @@ pictures to a folder of your choice.
 ./gradlew test
 ```
 
-The tests need no database or Liferay, and they print every student design in
+The tests need no database or Liferay, and they print every design in
 `templates/`.

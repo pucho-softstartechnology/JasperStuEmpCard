@@ -31,7 +31,6 @@ public class TemplateStore {
 
     private static final Logger log = LoggerFactory.getLogger(TemplateStore.class);
 
-    private static final String STUDENT = "student-";
     private static final String FRONT = "-front.jrxml";
     private static final String BACK = "-back.jrxml";
 
@@ -59,13 +58,14 @@ public class TemplateStore {
         return directory.resolve("images");
     }
 
-    /** The student designs in the folder: those that have both a front and a back. */
-    public List<String> studentDesigns() {
+    /** The kind's designs in the folder: those that have both a front and a back. */
+    public List<String> designs(CardKind kind) {
+        String prefix = kind.code() + "-";
         try (Stream<Path> files = Files.list(directory)) {
             return files.map(file -> file.getFileName().toString())
-                    .filter(name -> name.startsWith(STUDENT) && name.endsWith(FRONT))
-                    .map(name -> name.substring(STUDENT.length(), name.length() - FRONT.length()))
-                    .filter(code -> Files.isReadable(directory.resolve(STUDENT + code + BACK)))
+                    .filter(name -> name.startsWith(prefix) && name.endsWith(FRONT))
+                    .map(name -> name.substring(prefix.length(), name.length() - FRONT.length()))
+                    .filter(code -> Files.isReadable(directory.resolve(prefix + code + BACK)))
                     .sorted()
                     .toList();
         } catch (IOException e) {
@@ -74,9 +74,10 @@ public class TemplateStore {
         }
     }
 
-    /** @param code one of {@link #studentDesigns()} */
-    public Sides student(String code) {
-        return new Sides(compiled(STUDENT + code + FRONT), compiled(STUDENT + code + BACK));
+    /** @param code one of {@link #designs(CardKind)} */
+    public Sides sides(CardKind kind, String code) {
+        String prefix = kind.code() + "-";
+        return new Sides(compiled(prefix + code + FRONT), compiled(prefix + code + BACK));
     }
 
     private JasperReport compiled(String fileName) {

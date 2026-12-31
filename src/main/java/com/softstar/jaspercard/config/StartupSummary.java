@@ -1,5 +1,6 @@
 package com.softstar.jaspercard.config;
 
+import com.softstar.jaspercard.service.CardKind;
 import com.softstar.jaspercard.service.TemplateStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +10,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Writes the settings in force to the log as the service comes up. They arrive
@@ -33,26 +35,31 @@ class StartupSummary {
 
     @EventListener(ApplicationReadyEvent.class)
     void logSettings() {
-        List<String> designs = templates.studentDesigns();
-        if (designs.isEmpty()) {
-            log.warn("Student designs: none in {}. Set card.template-dir (CARD_TEMPLATE_DIR) to the "
-                    + "folder that holds the .jrxml files.", templates.directory());
-        } else {
-            log.info("Student designs: {} from {}", designs, templates.directory());
-        }
-        properties.studentDesigns().forEach((schoolId, design) -> {
-            if (!designs.contains(design)) {
-                log.warn("School {} is set to student design '{}', which is not in {}",
-                        schoolId, design, templates.directory());
-            }
-        });
+        logDesigns(CardKind.STUDENT, properties.studentDesigns());
+        logDesigns(CardKind.EMPLOYEE, properties.employeeDesigns());
         log.debug("Database: {}", withoutQuery(databaseUrl));
         log.debug("Liferay: {} ({})", properties.liferayBaseUrlOrDefault(),
                 properties.liferayAuthHeaderOrEmpty().isEmpty() ? "guest access" : "with Authorization");
         if (properties.apiKeyOrEmpty().isEmpty()) {
-            log.warn("API key NOT SET: every request is accepted, and cards carry students' photos and "
-                    + "details. Set card.api-key (CARD_API_KEY) or close the port to the outside.");
+            log.warn("API key NOT SET: every request is accepted, and cards carry photos and "
+                    + "personal details. Set card.api-key (CARD_API_KEY) or close the port to the outside.");
         }
+    }
+
+    private void logDesigns(CardKind kind, Map<Long, String> schoolDesigns) {
+        List<String> designs = templates.designs(kind);
+        if (designs.isEmpty()) {
+            log.warn("No {} designs in {}. Set card.template-dir (CARD_TEMPLATE_DIR) to the folder that "
+                    + "holds the .jrxml files.", kind.code(), templates.directory());
+        } else {
+            log.info("Designs for the {} card: {} from {}", kind.code(), designs, templates.directory());
+        }
+        schoolDesigns.forEach((schoolId, design) -> {
+            if (!designs.contains(design)) {
+                log.warn("School {} is set to {} design '{}', which is not in {}",
+                        schoolId, kind.code(), design, templates.directory());
+            }
+        });
     }
 
     /** The datasource URL can carry a password in its query, which must not reach the log. */

@@ -52,6 +52,14 @@
     {
       "key": "design",
       "value": ""
+    },
+    {
+      "key": "employeeId",
+      "value": ""
+    },
+    {
+      "key": "employeeDesign",
+      "value": ""
     }
   ],
   "item": [
@@ -164,6 +172,32 @@
             "description": "Copy the `id` into `studentId`."
           },
           "response": []
+        },
+        {
+          "name": "Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/employees?schoolId={{schoolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "demo",
+                "employees"
+              ],
+              "query": [
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                }
+              ]
+            },
+            "description": "Copy the `id` into `employeeId`."
+          },
+          "response": []
         }
       ]
     },
@@ -229,7 +263,64 @@
       ]
     },
     {
-      "name": "3. Design preview (made-up data)",
+      "name": "3. Employee card",
+      "item": [
+        {
+          "name": "Employee designs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employee-cards/designs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employee-cards",
+                "designs"
+              ]
+            },
+            "description": "The codes `employeeDesign` takes."
+          },
+          "response": []
+        },
+        {
+          "name": "Download employee card (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employee-cards/{{employeeId}}/download?schoolId={{schoolId}}&design={{employeeDesign}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employee-cards",
+                "{{employeeId}}",
+                "download"
+              ],
+              "query": [
+                {
+                  "key": "schoolId",
+                  "value": "{{schoolId}}"
+                },
+                {
+                  "key": "design",
+                  "value": "{{employeeDesign}}",
+                  "description": "Empty: the design the school is set to in card.employee-designs."
+                }
+              ]
+            },
+            "description": "One card, front then back. Use **Send and Download** to save the PDF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Design preview (made-up data)",
       "description": "Needs no database. Answers only where card.demo-enabled is on.",
       "item": [
         {
@@ -251,7 +342,7 @@
           "response": []
         },
         {
-          "name": "Design (PDF)",
+          "name": "Student design (PDF)",
           "request": {
             "method": "GET",
             "header": [],
@@ -268,6 +359,35 @@
                   "key": "design",
                   "value": "{{design}}",
                   "description": "Required here, for example smart-ascension."
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Employee design (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/preview?type=employee&design={{employeeDesign}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preview"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "employee"
+                },
+                {
+                  "key": "design",
+                  "value": "{{employeeDesign}}",
+                  "description": "Required here, for example softstar."
                 }
               ]
             },

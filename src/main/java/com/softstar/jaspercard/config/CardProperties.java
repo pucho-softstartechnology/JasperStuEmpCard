@@ -12,6 +12,7 @@ import java.util.Map;
 public record CardProperties(
         String templateDir,
         Map<Long, String> studentDesigns,
+        Map<Long, String> employeeDesigns,
         String liferayBaseUrl,
         long imageCacheTtlMinutes,
         String liferayAuthHeader,
@@ -21,6 +22,7 @@ public record CardProperties(
 
     public CardProperties {
         studentDesigns = studentDesigns == null ? Map.of() : Map.copyOf(studentDesigns);
+        employeeDesigns = employeeDesigns == null ? Map.of() : Map.copyOf(employeeDesigns);
     }
 
     /** The folder the designs are read from; "templates" beside the service when not set. */

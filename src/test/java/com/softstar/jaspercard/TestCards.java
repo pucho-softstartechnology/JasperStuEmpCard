@@ -14,9 +14,10 @@ public final class TestCards {
     private TestCards() {
     }
 
-    public static CardProperties properties(Path templates, Map<Long, String> studentDesigns, String apiKey) {
-        return new CardProperties(templates.toString(), studentDesigns, "http://localhost:8080", 10,
-                "", "", "", apiKey);
+    public static CardProperties properties(Path templates, Map<Long, String> studentDesigns,
+                                            Map<Long, String> employeeDesigns) {
+        return new CardProperties(templates.toString(), studentDesigns, employeeDesigns,
+                "http://localhost:8080", 10, "", "", "", "");
     }
 
     public static byte[] picture(int width, int height, Color color) {

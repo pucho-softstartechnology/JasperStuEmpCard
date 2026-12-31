@@ -58,9 +58,7 @@ public class StudentCardRepository {
                 ORDER BY f.fileEntryId DESC
                 LIMIT 1
                 """,
-                (rs, i) -> "/documents/" + rs.getLong("groupId") + "/" + rs.getLong("folderId")
-                        + "/" + rs.getString("title") + "/" + rs.getString("uuid_"),
-                studentId)
+                (rs, i) -> LiferayDocument.path(rs), studentId)
                 .stream().findFirst();
     }
 }

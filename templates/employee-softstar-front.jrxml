@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Softstar employee ID card, front. 2 x 3 in portrait = 144 x 216 pt.
+     The background picture carries the logo, the heading and the labels ("ID -",
+     "Name", "NRC", "Position"); the values are printed beside them. Long values
+     shrink to fit, and Position is kept narrow so that it stays off the curve. -->
+<jasperReport name="employee-softstar-front" language="java" pageWidth="144" pageHeight="216" columnWidth="144"
+              leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+    <parameter name="imagesDir" class="java.lang.String"/>
+    <parameter name="photo" class="java.io.InputStream"/>
+    <parameter name="employeeName" class="java.lang.String"/>
+    <parameter name="employeeCode" class="java.lang.String"/>
+    <parameter name="nrc" class="java.lang.String"/>
+    <parameter name="position" class="java.lang.String"/>
+    <parameter name="email" class="java.lang.String"/>
+    <detail>
+        <band height="216">
+            <element kind="image" x="0" y="0" width="144" height="216" scaleImage="FillFrame">
+                <expression>$P{imagesDir} + "/softstar-employee-front.png"</expression>
+            </element>
+            <!-- The service crops the photo to PHOTO_WIDTH x PHOTO_HEIGHT; keep the same shape here -->
+            <element kind="image" x="47" y="38" width="51" height="68" scaleImage="RetainShape" hImageAlign="Center" vImageAlign="Middle" onErrorType="Blank">
+                <expression>$P{photo}</expression>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="63" y="106" width="76" height="18" forecolor="#3C52A4" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="9" bold="true">
+                <expression>$P{employeeCode}</expression>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="45" y="123" width="96" height="18" forecolor="#3C52A4" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="8" bold="true">
+                <expression>$P{employeeName}</expression>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="45" y="140" width="94" height="18" forecolor="#3C52A4" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="8" bold="true">
+                <expression>$P{nrc}</expression>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="45" y="158" width="74" height="18" forecolor="#3C52A4" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="8" bold="true">
+                <expression>$P{position}</expression>
+            </element>
+            <element kind="textField" textAdjust="ScaleFont" blankWhenNull="true" x="38" y="202" width="100" height="14" forecolor="#FFFFFF" hTextAlign="Center" vTextAlign="Middle" fontName="Pyidaungsu" fontSize="7">
+                <expression>$P{email}</expression>
+            </element>
+        </band>
+    </detail>
+</jasperReport>
